@@ -136,67 +136,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _showApiKeySheet() async {
-    final controller = TextEditingController(text: _apiKey);
-    final formKey = GlobalKey<FormState>();
     final key = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          24,
-          4,
-          24,
-          MediaQuery.viewInsetsOf(context).bottom + 28,
-        ),
-        child: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Connect to TMDB', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              const Text(
-                'Add your free TMDB API key to search movies and find similar titles.',
-              ),
-              const SizedBox(height: 18),
-              TextFormField(
-                controller: controller,
-                autofocus: true,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'TMDB API key',
-                  hintText: 'Paste your API key',
-                  prefixIcon: Icon(Icons.key_rounded),
-                ),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter your TMDB API key.'
-                    : null,
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      Navigator.pop(context, controller.text.trim());
-                    }
-                  },
-                  child: const Text('Save key'),
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Get an API key at themoviedb.org/settings/api. Your key is stored on this device.',
-                style: TextStyle(fontSize: 12, color: Color(0xFF68756E)),
-              ),
-            ],
-          ),
-        ),
-      ),
+      builder: (context) => _ApiKeySheet(initialKey: _apiKey),
     );
-    controller.dispose();
     if (key == null || key.isEmpty || !mounted) return;
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(_apiKeyPreference, key);
@@ -313,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'USES THE TMDB API. NOT ENDORSED OR CERTIFIED BY TMDB.',
                       style: TextStyle(
                         fontSize: 10,
-                        letterSpacing: 1.2,
+                        letterSpacing: 0,
                         color: Color(0xFF87928A),
                         fontWeight: FontWeight.w700,
                       ),
@@ -344,7 +289,7 @@ class _HomeScreenState extends State<HomeScreen> {
               color: ink,
               fontSize: 10,
               fontWeight: FontWeight.w800,
-              letterSpacing: 1,
+              letterSpacing: 0,
             ),
           ),
         ),
@@ -481,7 +426,7 @@ class _HomeScreenState extends State<HomeScreen> {
           style: const TextStyle(
             color: Color(0xFF748178),
             fontSize: 10,
-            letterSpacing: 1.1,
+            letterSpacing: 0,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -523,6 +468,89 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(message, style: const TextStyle(color: ink)),
+    );
+  }
+}
+
+class _ApiKeySheet extends StatefulWidget {
+  const _ApiKeySheet({this.initialKey});
+
+  final String? initialKey;
+
+  @override
+  State<_ApiKeySheet> createState() => _ApiKeySheetState();
+}
+
+class _ApiKeySheetState extends State<_ApiKeySheet> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialKey);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        4,
+        24,
+        MediaQuery.viewInsetsOf(context).bottom + 28,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Connect to TMDB', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            const Text(
+              'Add your free TMDB API key to search movies and find similar titles.',
+            ),
+            const SizedBox(height: 18),
+            TextFormField(
+              controller: _controller,
+              autofocus: true,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'TMDB API key',
+                hintText: 'Paste your API key',
+                prefixIcon: Icon(Icons.key_rounded),
+              ),
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Enter your TMDB API key.'
+                  : null,
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    Navigator.pop(context, _controller.text.trim());
+                  }
+                },
+                child: const Text('Save key'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Get an API key at themoviedb.org/settings/api. Your key is stored on this device.',
+              style: TextStyle(fontSize: 12, color: Color(0xFF68756E)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
